@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ชมรมของเรา</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Mitr:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8e8ea;--card:#fff;--ink:#111;--soft:#55555a;--brand:#000;--on:#fff;--pop:#cfcfd3}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--card:#2a2a2d;--ink:#fff;--soft:#bdbdc2;--brand:#000}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Anuphan,sans-serif}
+h1,h2,h3{font-family:Mitr,sans-serif;font-weight:500;line-height:1.35;margin:0}
+header{background:var(--brand);color:var(--on);border-bottom:8px solid #55555a}
+.wrap{max-width:860px;margin:auto;padding:0 20px}
+header h1{font-size:clamp(2rem,7vw,3.2rem);padding-top:32px}
+header p{margin:0 0 20px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--on);text-decoration:none;padding:8px 16px;border-radius:10px 10px 0 0;font-weight:600}
+nav a[aria-current]{background:var(--pop);color:#000}
+a:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+main{padding-block:32px;min-height:55vh}
+main h2{font-size:1.7rem;margin-bottom:16px}
+.card{background:var(--card);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.card p{margin:4px 0 0}
+.pin{border-left:8px solid var(--soft)}
+small{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.grid .card{text-align:center;margin:0}
+.face{width:72px;height:72px;border-radius:50%;background:var(--pop);color:#000;display:grid;place-items:center;margin:0 auto 10px;font:500 1.8rem Mitr,sans-serif;object-fit:cover}
+.line{border-left:3px solid var(--soft);padding-left:20px}
+.btn{display:inline-block;background:var(--pop);color:#000;padding:10px 20px;border-radius:10px;font-weight:600;text-decoration:none;margin-top:12px}
+iframe{border:0;width:100%;max-width:500px;height:500px;margin-top:20px}
+footer{text-align:center;padding:24px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 id="name"></h1>
+  <p id="slogan"></p>
+  <nav>
+    <a href="#home">ประกาศ</a>
+    <a href="#members">สมาชิก</a>
+    <a href="#history">ประวัติข้อมูล</a>
+    <a href="#fanpage">แฟนเพจ</a>
+  </nav>
+</div></header>
+<main class="wrap" id="app"></main>
+<footer id="foot"></footer>
+
+<script>
+/* ===== แก้ข้อมูลตรงนี้ ===== */
+const SITE = {
+  name: "ชมรมของเรา",
+  slogan: "ติดตามข่าวสารและกิจกรรมล่าสุดได้ที่นี่",
+  facebook: "", // เช่น "https://www.facebook.com/ชื่อเพจ"
+  news: [ // ข่าวล่าสุดใส่ไว้บนสุด
+    {title:"เปิดรับสมาชิกใหม่", date:"14 ธันวาคม 2569", text:"สนใจเข้าร่วม ติดต่อได้ทางแฟนเพจ"},
+    {title:"เปิดตัวเว็บไซต์", date:"1 ธันวาคม 2569", text:"รวมประกาศ รายชื่อสมาชิก และประวัติไว้ในที่เดียว"}
+  ],
+  members: [ // photo: ใส่ชื่อไฟล์รูป เช่น "somchai.jpg" หรือเว้นว่าง
+    {name:"สมชาย ใจดี", role:"ประธาน", photo:""},
+    {name:"สมหญิง รักเรียน", role:"รองประธาน", photo:""},
+    {name:"มานะ ตั้งใจ", role:"เลขานุการ", photo:""},
+    {name:"ปิติ ยินดี", role:"สมาชิก", photo:""}
+  ],
+  about: "เขียนแนะนำความเป็นมาและเป้าหมายของกลุ่มที่นี่",
+  history: [
+    {year:"2567", text:"ก่อตั้งกลุ่ม"},
+    {year:"2568", text:"จัดกิจกรรมครั้งแรก"},
+    {year:"2569", text:"เปิดเว็บไซต์"}
+  ]
+};
+/* ========================== */
+
+const $ = id => document.getElementById(id);
+const PAGES = {
+  home: () => `<h2>ประกาศ</h2>` + SITE.news.map((n,i) =>
+    `<article class="card ${i?'':'pin'}"><h3>${n.title}</h3><small>${n.date}</small><p>${n.text}</p></article>`).join(""),
+  members: () => `<h2>สมาชิก ${SITE.members.length} คน</h2><div class="grid">` + SITE.members.map(m =>
+    `<div class="card">${m.photo ? `<img class="face" src="${m.photo}" alt="${m.name}">` : `<div class="face">${m.name[0]}</div>`}<h3>${m.name}</h3><small>${m.role}</small></div>`).join("") + `</div>`,
+  history: () => `<h2>ประวัติข้อมูล</h2><p>${SITE.about}</p><div class="line">` + SITE.history.map(h =>
+    `<div class="card"><h3>พ.ศ. ${h.year}</h3><p>${h.text}</p></div>`).join("") + `</div>`,
+  fanpage: () => `<h2>แฟนเพจ</h2>` + (SITE.facebook
+    ? `<p>กดติดตามเพื่อรับข่าวสารก่อนใคร</p><a class="btn" href="${SITE.facebook}" target="_blank" rel="noopener">เปิดแฟนเพจ Facebook</a><br>
+       <iframe title="โพสต์จากแฟนเพจ" src="https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(SITE.facebook)}&tabs=timeline&width=500&height=500"></iframe>`
+    : `<div class="card">ยังไม่ได้ใส่ลิงก์แฟนเพจ ให้ใส่ลิงก์ที่ช่อง facebook ในไฟล์ index.html</div>`)
+};
+
+function show(){
+  let page = location.hash.slice(1);
+  if(!Object.hasOwn(PAGES, page)) page = "home";
+  $("app").innerHTML = PAGES[page]();
+  document.querySelectorAll("nav a").forEach(a =>
+    a.hash === "#" + page ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  scrollTo(0,0);
+}
+document.title = $("name").textContent = SITE.name;
+$("slogan").textContent = SITE.slogan;
+$("foot").textContent = "© " + SITE.name;
+addEventListener("hashchange", show);
+show();
+</script>
+<style>
+#player{position:fixed;right:12px;bottom:12px;width:min(280px,calc(100% - 56px));transition:transform .35s ease;background:#1c1c1f;color:#fff;border:1px solid #55555a;border-radius:12px;padding:10px 14px;z-index:5;font-size:14px}
+#player div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#player button{flex:1;background:#cfcfd3;color:#000;border:0;border-radius:8px;padding:6px;font:600 14px Anuphan,sans-serif;cursor:pointer}
+#player button:disabled{opacity:.5}
+#seek,#vol{width:100%;accent-color:#cfcfd3}
+#player.closed{transform:translateX(calc(100% + 12px))}
+#player #toggle{position:absolute;right:100%;top:50%;transform:translateY(-50%);width:30px;height:56px;padding:0;border-radius:10px 0 0 10px;border:1px solid #55555a;font-size:20px}
+@media(prefers-reduced-motion:reduce){#player{transition:none}}
+#yt{position:fixed;left:-9999px;top:0;width:200px;height:200px}
+footer{padding-bottom:190px}
+</style>
+<div id="yt"><div id="ytp"></div></div>
+<section id="player" aria-label="เพลงประจำเว็บ">
+  <button id="toggle" type="button" aria-label="ซ่อนแถบเพลง" aria-expanded="true">›</button>
+  <div><button id="play" disabled>▶ เล่น</button><button id="stop" disabled>■ หยุด</button><button id="skip" disabled>⏭ ข้าม</button></div>
+  <input id="seek" type="range" min="0" max="100" value="0" aria-label="ความยาวเพลง" disabled>
+  <div><label for="vol">เสียง</label><input id="vol" type="range" min="0" max="100" value="50" disabled><span id="volnum">50%</span></div>
+  <div><span id="msg">เพลงประจำเว็บ</span><span id="time">0:00 / 0:00</span></div>
+</section>
+<script>
+const SONGS = ["e8DAdNLKEfI"]; // เพิ่มรหัสคลิป YouTube ได้ คั่นด้วยจุลภาค
+let yt, track = 0, seeking = false;
+const fmt = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+window.onYouTubeIframeAPIReady = () => {
+  yt = new YT.Player("ytp", {width:200, height:200, videoId:SONGS[0], playerVars:{playsinline:1}, events:{
+    onReady: () => {
+      yt.setVolume(+$("vol").value);
+      ["play","stop","skip","seek","vol"].forEach(id => $(id).disabled = false);
+      setInterval(() => {
+        const d = yt.getDuration() || 0, t = yt.getCurrentTime() || 0;
+        $("seek").max = d || 100;
+        if (!seeking) $("seek").value = t;
+        $("time").textContent = fmt(t) + " / " + fmt(d);
+      }, 500);
+    },
+    onStateChange: e => {
+      $("play").textContent = e.data === 1 ? "⏸ พัก" : "▶ เล่น";
+      if (e.data === 0 && SONGS.length > 1) next();
+    },
+    onError: () => $("msg").textContent = "เล่นเพลงไม่ได้"
+  }});
+};
+function next(){ track = (track + 1) % SONGS.length; yt.loadVideoById(SONGS[track]); }
+$("play").onclick = () => yt.getPlayerState() === 1 ? yt.pauseVideo() : yt.playVideo();
+$("stop").onclick = () => { yt.pauseVideo(); yt.seekTo(0, true); };
+// มีเพลงเดียว: ข้ามไปข้างหน้า 10 วินาที / หลายเพลง: ไปเพลงถัดไป
+$("skip").onclick = () => SONGS.length > 1 ? next() : yt.seekTo(yt.getCurrentTime() + 10, true);
+$("vol").oninput = e => { yt.setVolume(+e.target.value); $("volnum").textContent = e.target.value + "%"; };
+$("toggle").onclick = () => {
+  const closed = $("player").classList.toggle("closed"), b = $("toggle");
+  b.textContent = closed ? "♫" : "›";
+  b.setAttribute("aria-label", closed ? "แสดงแถบเพลง" : "ซ่อนแถบเพลง");
+  b.setAttribute("aria-expanded", !closed);
+  [...$("player").children].forEach(el => { if (el !== b) el.inert = closed; });
+};
+$("seek").oninput = () => seeking = true;
+$("seek").onchange = e => { yt.seekTo(+e.target.value, true); seeking = false; };
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
